@@ -1,0 +1,28 @@
+{
+  "name": "public-artifact",
+  "version": "1.0.0",
+  "scripts": {
+    "test": "vitest run",
+    "encrypt": "node scripts/encrypt.mjs",
+    "dev": "vite",
+    "build": "node scripts/encrypt.mjs && vite build && node scripts/check-leaks.mjs",
+    "preview": "vite preview",
+    "publish-site": "node scripts/publish.mjs"
+  },
+  "type": "module",
+  "private": "true",
+  "dependencies": {
+    "mermaid": "10.9.8",
+    "preact": "10.29.8",
+    "staticrypt": "3.5.4"
+  },
+  "devDependencies": {
+    "@preact/preset-vite": "2.10.6",
+    "typescript": "5.9.3",
+    "vite": "7.3.8",
+    "vitest": "5.1.2"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

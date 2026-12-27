@@ -1,0 +1,31 @@
+# public-artifact
+
+Password-protected viewer for the articles in `../html-src` of the private `artifact` repo.
+The app follows the same levels: article names (`html-src/index.html`), then languages (each folder's `index.html`), then the article.
+Only encrypted files are built and published.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `npm install` | Install packages |
+| `npm test` | Run the tests |
+| `npm run build` | Ask for username and password, encrypt the articles, build `dist/`, check nothing is readable |
+| `npm run preview` | Try the build at http://localhost:4173 |
+| `npm run dev` | Dev server (run `npm run encrypt` once first) |
+| `npm run publish-site` | Force-push `dist/` as one commit to the `gh-pages` branch of `origin` |
+
+`ARTIFACT_USERNAME` and `ARTIFACT_PASSWORD` can be set instead of typing them. Never save them in a file here.
+
+## First publish
+
+1. `npm run build`, then `npm run publish-site`.
+2. In the GitHub repo: Settings, Pages, "Deploy from a branch", branch `gh-pages`, folder `/`.
+
+## Good to know
+
+- Mermaid comes from npm (`package.json`), not a CDN. A build fails if an article loads any other outside script.
+- One shared login. To change it, build and publish with the new one. Copies someone already downloaded still open with the old one.
+- The password needs 6 characters or more. Anyone can download the files and guess offline, so a longer one is much safer.
+- A sign-in lasts 1 day. The derived key, not the password, is kept in the browser. Project pages of one `github.io` account share that storage.
+- `salt.json` is not secret. Keep it, so sign-ins survive a rebuild.
