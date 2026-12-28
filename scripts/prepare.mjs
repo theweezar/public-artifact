@@ -21,16 +21,22 @@ const backScript = (route) => `<script>document.addEventListener('click',functio
 export const MERMAID_PLACEHOLDER = '__MERMAID_URL__';
 const MERMAID_CDN = /(<script\b[^>]*\bsrc=")https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/mermaid\/[^"]*(")/g;
 
-export function prepareArticle(html, css, backRoute = '#/') {
+// Images beside an article are published unencrypted from public/. The app fills in the site address.
+export const SITE_PLACEHOLDER = '__SITE_URL__';
+const LOCAL_IMAGE = /(<img\b[^>]*?\bsrc=")([\w-][\w.-]*\.(?:png|jpe?g|gif|webp|svg))(")/gi;
+
+export function prepareArticle(html, css, backRoute = '#/', publishImage) {
   // Comments are dropped: they may quote tags such as </style> or a <link>.
   const styles = css.replace(/\/\*[\s\S]*?\*\//g, '');
   let page = html.replace(/<link\b[^>]*href="\.\.\/main\.css"[^>]*>/, () => `<style>\n${styles}\n</style>`);
   page = page.replace(/href="index\.html"/g, 'href="#" data-app-back');
   page = page.replace(/<\/body>(?![\s\S]*<\/body>)/, () => `${backScript(backRoute)}\n</body>`);
   page = page.replace(MERMAID_CDN, `$1${MERMAID_PLACEHOLDER}$2`);
+  // publishImage copies the file and returns its public path.
+  if (publishImage) page = page.replace(LOCAL_IMAGE, (tag, start, file, end) => `${start}${SITE_PLACEHOLDER}${publishImage(file)}${end}`);
   const outside = html.replace(MERMAID_CDN, '').match(/<script\b[^>]*\bsrc="(?:https?:)?\/\/[^"]*"/i);
   if (outside) throw new Error(`Script from an outside address: ${outside[0]}`);
-  const leftover = page.match(/(?:href|src)="(?!#|https?:|mailto:|data:|__MERMAID_URL__)[^"]+"/);
+  const leftover = page.match(/(?:href|src)="(?!#|https?:|mailto:|data:|__MERMAID_URL__|__SITE_URL__)[^"]+"/);
   if (leftover) throw new Error(`Unsupported relative reference: ${leftover[0]}`);
   return page;
 }

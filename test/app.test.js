@@ -65,6 +65,11 @@ suite('article preparation', () => {
     expect(() => prepareArticle(html.replace('<body>', '<body><script src="https://example.com/x.js"></script>'), '')).toThrow('outside address');
   });
 
+  it('points local images at the public copy', () => {
+    const page = prepareArticle(html.replace('<body>', '<body><img src="map.webp" alt="">'), '', '#/', (file) => `images/abc-${file}`);
+    expect(page).toContain('<img src="__SITE_URL__images/abc-map.webp" alt="">');
+  });
+
   it('refuses references it cannot carry over', () => {
     expect(() => prepareArticle(html.replace('#x', 'picture.png'), '')).toThrow('picture.png');
   });

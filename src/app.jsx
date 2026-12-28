@@ -147,7 +147,8 @@ function Article({ entry, back, section, authKey, onSignOut }) {
       .then((source) => {
         if (stale) return;
         // The frame's address is a blob, so the library needs a full address.
-        const html = source.replaceAll('__MERMAID_URL__', new URL(mermaidUrl, document.baseURI).href);
+        const html = source.replaceAll('__MERMAID_URL__', new URL(mermaidUrl, document.baseURI).href)
+          .replaceAll('__SITE_URL__', new URL('./', document.baseURI).href);
         // A Blob URL (not srcdoc) keeps the article's scripts and #section links working.
         objectUrl = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
         setUrl(objectUrl);

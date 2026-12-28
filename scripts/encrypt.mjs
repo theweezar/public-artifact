@@ -1,6 +1,6 @@
 // Reads the articles from the private repo and writes only ciphertext into src/generated.
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, extname, join, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import { deriveKey, newSalt, opaqueId, seal } from '../src/lib/vault.js';
@@ -9,6 +9,7 @@ import { describe, prepareArticle, readSite, readText } from './prepare.mjs';
 const APP = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const SOURCE = resolve(process.env.ARTIFACT_SOURCE || join(APP, '..', 'html-src'));
 const OUT = join(APP, 'src', 'generated');
+const IMAGES = join(APP, 'public', 'images');
 const MIN_PASSWORD = 6;
 
 // Credentials may be kept in .env (ignored by git). Variables already set in the shell win.
@@ -48,6 +49,8 @@ const css = readText(join(SOURCE, 'main.css'));
 
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(join(OUT, 'a'), { recursive: true });
+rmSync(IMAGES, { recursive: true, force: true });
+mkdirSync(IMAGES, { recursive: true });
 const index = []; // article name -> languages -> article
 const ids = [];
 for (const { folder, name, locales } of groups) {
@@ -57,7 +60,16 @@ for (const { folder, name, locales } of groups) {
     if (!file) { group.locales.push({ label, article: null }); continue; }
     const html = readText(join(SOURCE, folder, file));
     const id = await opaqueId(key, `${folder}/${file}`);
-    const sealed = await seal(prepareArticle(html, css, `#/g/${groupId}`), key);
+    // Opaque names: a file name must not show which article an image belongs to.
+    const images = new Map();
+    for (const [, image] of html.matchAll(/<img\b[^>]*?\bsrc="([\w-][\w.-]*)"/gi)) {
+      images.set(image, `images/${await opaqueId(key, `${folder}/${image}`)}${extname(image).toLowerCase()}`);
+    }
+    const publishImage = (image) => {
+      copyFileSync(join(SOURCE, folder, image), join(APP, 'public', images.get(image)));
+      return images.get(image);
+    };
+    const sealed = await seal(prepareArticle(html, css, `#/g/${groupId}`, publishImage), key);
     writeFileSync(join(OUT, 'a', `${id}.js`), `export default '${sealed}';\n`);
     ids.push(id);
     const { title, updated } = describe({ folder, file }, html);

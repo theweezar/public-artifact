@@ -2,7 +2,7 @@
 
 Password-protected viewer for the articles in `../html-src` of the private `artifact` repo.
 The app follows the same levels: article names (`html-src/index.html`), then languages (each folder's `index.html`), then the article.
-Only encrypted files are built and published.
+Articles are built and published encrypted. **Images are the exception:** an `<img>` that names a file in the article's folder is copied to `public/images/` under an opaque name and published unencrypted.
 
 ## Commands
 
