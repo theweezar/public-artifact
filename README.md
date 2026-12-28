@@ -15,7 +15,14 @@ Only encrypted files are built and published.
 | `npm run dev` | Dev server (run `npm run encrypt` once first) |
 | `npm run publish-site` | Force-push `dist/` as one commit to the `gh-pages` branch of `origin` |
 
-`ARTIFACT_USERNAME` and `ARTIFACT_PASSWORD` can be set instead of typing them. Never save them in a file here.
+To skip typing, create a `.env` file in this folder. Git ignores it; never commit it or copy it into `public/`.
+
+```
+ARTIFACT_USERNAME="your-username"
+ARTIFACT_PASSWORD="your-password"
+```
+
+Keep the quotes: without them, everything after a `#` is cut off. Without a `.env` file, the build asks for both. Variables already set in the shell take priority.
 
 ## First publish
 

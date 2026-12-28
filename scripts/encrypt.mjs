@@ -11,6 +11,10 @@ const SOURCE = resolve(process.env.ARTIFACT_SOURCE || join(APP, '..', 'html-src'
 const OUT = join(APP, 'src', 'generated');
 const MIN_PASSWORD = 6;
 
+// Credentials may be kept in .env (ignored by git). Variables already set in the shell win.
+const envFile = join(APP, '.env');
+if (existsSync(envFile)) process.loadEnvFile(envFile);
+
 function ask(question, hidden = false) {
   const rl = createInterface({ input: process.stdin, output: process.stdout, terminal: true });
   return new Promise((done) => {
