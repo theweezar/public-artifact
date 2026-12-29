@@ -92,7 +92,7 @@ function SignIn({ onSignedIn }) {
 
 function List({ index, onSignOut }) {
   const [query, setQuery] = useState('');
-  useEffect(() => { document.title = 'Private archive'; }, []);
+  useEffect(() => { document.title = 'Private Artifact'; }, []);
   const needle = query.trim().toLowerCase();
   const shown = index.filter((group) => [group.name, group.folder, ...group.locales.map((l) => l.article?.title)]
     .join(' ').toLowerCase().includes(needle));
