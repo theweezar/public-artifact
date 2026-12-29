@@ -14,6 +14,8 @@ input{font:inherit;width:100%;padding:9px 11px;border:1px solid #B3BFD1;border-r
 .list{max-width:760px;margin:0 auto;padding:32px 16px}
 .list header,.viewer header{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .list header{margin-bottom:14px}
+.list header h1{min-width:0;max-width:80%;overflow-wrap:break-word}
+.list header button{flex:none;white-space:nowrap}
 .list ul{list-style:none;margin-top:14px}
 .list li{display:flex;flex-direction:column;padding:12px 14px;margin-bottom:8px;background:#fff;border:1px solid #D7DEEA;border-radius:10px}
 .list a{font-weight:700;text-decoration:none}
