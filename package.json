@@ -12,6 +12,12 @@
   "type": "module",
   "private": "true",
   "dependencies": {
+    "@fontsource-variable/cascadia-code": "6.0.1",
+    "@fontsource-variable/inter": "6.0.1",
+    "@fontsource-variable/noto-sans-jp": "6.0.1",
+    "@fontsource-variable/outfit": "6.0.0",
+    "@fontsource/be-vietnam-pro": "6.0.1",
+    "html2pdf.js": "0.14.0",
     "mermaid": "10.9.8",
     "preact": "10.29.8",
     "staticrypt": "3.5.4"

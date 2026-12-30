@@ -20,9 +20,36 @@ To skip typing, create a `.env` file in this folder. Git ignores it; never commi
 ```
 ARTIFACT_USERNAME="your-username"
 ARTIFACT_PASSWORD="your-password"
+ARTIFACT_PDF_MODE="print"
+ARTIFACT_FONT="inter"
 ```
 
 Keep the quotes: without them, everything after a `#` is cut off. Without a `.env` file, the build asks for both. Variables already set in the shell take priority.
+
+## Download PDF
+
+`ARTIFACT_PDF_MODE` sets what the **Download PDF** button on an article does. Rebuild (or restart `npm run dev`) after changing it.
+
+| Value | Result |
+|---|---|
+| `print` (default) | Opens the print dialog; choose "Save as PDF". Text stays selectable |
+| `html2pdf` | Downloads a file made by html2pdf.js. Pages are images, so text cannot be selected. A long article is drawn in parts, each starting on a new page |
+| `off` | No button |
+
+A saved PDF is not password-protected.
+
+## Fonts
+
+`ARTIFACT_FONT` sets the text font: `inter` (default) or `outfit`. Rebuild (or restart `npm run dev`) after changing it.
+
+| Used for | Font |
+|---|---|
+| Text and headings | Inter or Outfit |
+| Pages with `lang="vi"` | Be Vietnam Pro |
+| Japanese characters | Noto Sans JP |
+| Code and pills | Cascadia Code, without ligatures |
+
+The fonts come from the `@fontsource` packages and are copied into `dist/`. Outfit has no Vietnamese letters, so Vietnamese words on other pages use Be Vietnam Pro.
 
 ## First publish
 

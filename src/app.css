@@ -1,6 +1,6 @@
 *{box-sizing:border-box;margin:0;padding:0}
 html,body,#app{height:100%}
-body{font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;background:#F6F8FC;color:#1A2638}
+body{font:15px/1.55 var(--sans,system-ui,sans-serif);background:#F6F8FC;color:#1A2638}
 h1{font-size:22px}
 a{color:#1D4ED8}
 button{font:inherit;font-weight:600;padding:7px 14px;border-radius:8px;border:1px solid #B3BFD1;background:#fff;color:#16233A;cursor:pointer}
@@ -21,6 +21,8 @@ input{font:inherit;width:100%;padding:9px 11px;border:1px solid #B3BFD1;border-r
 .list a{font-weight:700;text-decoration:none}
 .list li.na{display:block;color:#5A6E87;background:transparent}
 .viewer{display:flex;flex-direction:column;height:100%}
+.viewer header button{flex:none;white-space:nowrap}
+.viewer header[hidden]{display:none}
 .viewer header{justify-content:flex-end;padding:6px 14px;background:#fff;border-bottom:1px solid #D7DEEA}
 .viewer iframe{flex:1;width:100%;border:0}
 .status{padding:24px;text-align:center;color:#5A6E87}

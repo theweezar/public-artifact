@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import mermaidUrl from 'mermaid/dist/mermaid.min.js?url';
+import fontsUrl from '@app-fonts?url';
 import { loaders, salt, summary } from './generated/bundle';
+import { downloadPdf } from './lib/pdf.js';
 import { deriveKey, open } from './lib/vault.js';
 import { clearSession, loadSession, saveSession } from './lib/session.js';
 
@@ -136,6 +138,9 @@ function Article({ entry, back, section, authKey, onSignOut }) {
   const [url, setUrl] = useState('');
   const [error, setError] = useState('');
   const frame = useRef(null);
+  const [ready, setReady] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [pdfError, setPdfError] = useState('');
   const firstSection = useRef(section);
 
   useEffect(() => {
@@ -148,6 +153,7 @@ function Article({ entry, back, section, authKey, onSignOut }) {
         if (stale) return;
         // The frame's address is a blob, so the library needs a full address.
         const html = source.replaceAll('__MERMAID_URL__', new URL(mermaidUrl, document.baseURI).href)
+          .replaceAll('__FONTS_URL__', new URL(fontsUrl, document.baseURI).href)
           .replaceAll('__SITE_URL__', new URL('./', document.baseURI).href);
         // A Blob URL (not srcdoc) keeps the article's scripts and #section links working.
         objectUrl = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
@@ -159,6 +165,7 @@ function Article({ entry, back, section, authKey, onSignOut }) {
 
   // Keep the address bar in step with the section shown inside the frame, so links can be shared.
   const followSections = () => {
+    setReady(true);
     const win = frame.current.contentWindow;
     win.addEventListener('hashchange', () => {
       const name = win.location.hash.slice(1);
@@ -166,9 +173,27 @@ function Article({ entry, back, section, authKey, onSignOut }) {
     });
   };
 
+  const savePdf = async () => {
+    setSaving(true);
+    setPdfError('');
+    try {
+      await downloadPdf(frame.current.contentWindow, entry.title);
+    } catch {
+      setPdfError('The PDF could not be made. Try again.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
   return (
     <div class="viewer">
-      <header><button onClick={onSignOut}>Sign out</button></header>
+      <header hidden={saving}>
+        {pdfError && <span class="error" role="alert">{pdfError}</span>}
+        {__PDF_MODE__ !== 'off' && (
+          <button onClick={savePdf} disabled={!ready || saving}>Download PDF</button>
+        )}
+        <button onClick={onSignOut}>Sign out</button>
+      </header>
       {error && <p class="status error" role="alert">{error} <a href={back}>Back</a></p>}
       {!url && !error && <p class="status">Opening…</p>}
       {url && <iframe ref={frame} title={entry.title} onLoad={followSections}

@@ -1,4 +1,5 @@
 import { describe as suite, expect, it } from 'vitest';
+import { canvasScale, fileName, groupByHeight } from '../src/lib/pdf.js';
 import { deriveKey, newSalt, open, opaqueId, seal } from '../src/lib/vault.js';
 import { loadSession, saveSession, SESSION_MS, STORE_KEY } from '../src/lib/session.js';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -44,6 +45,25 @@ suite('sign-in expiry', () => {
   });
 });
 
+suite('PDF', () => {
+  it('makes a safe file name', () => {
+    expect(fileName('[HROI] A / B: "C"?')).toBe('[HROI] A B C.pdf');
+    expect(fileName('//')).toBe('article.pdf');
+  });
+
+  it('splits a long article between blocks', () => {
+    expect(groupByHeight([4, 4, 4, 12, 1], 9)).toEqual([[0, 1], [2], [3], [4]]);
+    expect(groupByHeight([], 9)).toEqual([]);
+  });
+
+  it('keeps the canvas within browser limits', () => {
+    expect(canvasScale(800, 1000)).toBe(2);
+    const scale = canvasScale(1000, 60_000);
+    expect(60_000 * scale).toBeLessThanOrEqual(32_000);
+    expect(1000 * 60_000 * scale * scale).toBeLessThanOrEqual(16_000_001);
+  });
+});
+
 suite('article preparation', () => {
   const html = '<head><link rel="stylesheet" href="../main.css"></head><body><a href="index.html">Back</a><a href="#x">x</a></body>';
 
@@ -59,6 +79,14 @@ suite('article preparation', () => {
     const page = prepareArticle(html.replace('<body>', `<body>${cdn}`), '');
     expect(page).toContain('<script src="__MERMAID_URL__">');
     expect(page).not.toContain('cdnjs');
+    expect(page.indexOf('mermaid.run=')).toBeGreaterThan(page.indexOf('__MERMAID_URL__'));
+  });
+
+  it('links the fonts after the article styles', () => {
+    const page = prepareArticle(html, 'a{}');
+    expect(page.indexOf('__FONTS_URL__')).toBeGreaterThan(page.indexOf('</style>'));
+    expect(page.indexOf('__FONTS_URL__')).toBeLessThan(page.indexOf('</head>'));
+    expect(page).not.toContain('mermaid.run');
   });
 
   it('refuses other outside scripts', () => {

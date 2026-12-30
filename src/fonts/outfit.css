@@ -1,0 +1,5 @@
+/* Used when ARTIFACT_FONT="outfit". */
+@import '@fontsource-variable/outfit';
+@import './shared.css';
+
+:root { --font-main: 'Outfit Variable'; }
